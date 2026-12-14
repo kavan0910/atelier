@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 480" width="400" height="480">
+<defs>
+<linearGradient id="shade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient>
+<radialGradient id="floor" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".16"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+
+</defs>
+<ellipse cx="200" cy="462" rx="150" ry="12" fill="url(#floor)"/>
+<path d="M110 290q0-170 90-170t90 170z" fill="#45474b"/><path d="M110 290q0-170 90-170t90 170z" fill="url(#shade)"/><path d="M110 290q0-170 90-170t90 170z" fill="none" stroke="#262729" stroke-opacity=".35" stroke-width="1.5" stroke-linejoin="round"/><path d="M98 280h204v70q-102 14-204 0z" fill="#45474b"/><path d="M98 280h204v70q-102 14-204 0z" fill="url(#shade)"/><path d="M98 280h204v70q-102 14-204 0z" fill="none" stroke="#262729" stroke-opacity=".35" stroke-width="1.5" stroke-linejoin="round"/><path d="M114 290v54M134 290v56M154 290v57M174 290v58M194 290v58M214 290v58M234 290v57M254 290v56M274 290v55M290 290v52" fill="none" stroke="#262729" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M150 260q0-90 50-120M250 260q0-90-50-120M200 140v130" fill="none" stroke="#262729" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 4"/>
+</svg>

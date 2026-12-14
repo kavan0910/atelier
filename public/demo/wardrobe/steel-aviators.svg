@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 480" width="400" height="480">
+<defs>
+<linearGradient id="shade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient>
+<radialGradient id="floor" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".16"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+
+</defs>
+<ellipse cx="200" cy="462" rx="150" ry="12" fill="url(#floor)"/>
+<path d="M70 210q0-20 20-20h80q20 0 20 20v20q-4 50-60 50-60 0-60-50zM210 210q0-20 20-20h80q20 0 20 20v20q0 50-60 50-56 0-60-50z" fill="#2b2b2b" opacity=".9"/><path d="M70 210q0-20 20-20h80q20 0 20 20v20q-4 50-60 50-60 0-60-50zM210 210q0-20 20-20h80q20 0 20 20v20q0 50-60 50-56 0-60-50z" fill="none" stroke="#a9adb2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M190 206q10-10 20 0M70 204l-30-10M330 204l30-10" fill="none" stroke="#a9adb2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M90 204q20-8 40 0l-30 40z" fill="#ffffff" opacity="0.25"/>
+</svg>

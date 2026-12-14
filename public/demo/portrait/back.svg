@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+<defs>
+  <radialGradient id="room" cx="50%" cy="0%" r="95%"><stop offset="0" stop-color="#3a2f26"/><stop offset="0.45" stop-color="#1d1814"/><stop offset="1" stop-color="#110e0c"/></radialGradient>
+  <radialGradient id="pool" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#f6e7c8" stop-opacity="0.16"/><stop offset="1" stop-color="#f6e7c8" stop-opacity="0"/></radialGradient>
+  <linearGradient id="blz" x1="0" x2="1"><stop offset="0" stop-color="#1f2a44"/><stop offset="0.5" stop-color="#2e3d60"/><stop offset="1" stop-color="#151d31"/></linearGradient>
+  <linearGradient id="trs" x1="0" x2="1"><stop offset="0" stop-color="#a48f6c"/><stop offset="0.5" stop-color="#c4ad88"/><stop offset="1" stop-color="#a48f6c"/></linearGradient>
+  <radialGradient id="skn" cx="50.0%" cy="35%" r="70%"><stop offset="0" stop-color="#cdb79f"/><stop offset="1" stop-color="#b8a28b"/></radialGradient>
+</defs>
+<rect width="600" height="800" fill="url(#room)"/>
+<ellipse cx="300" cy="728" rx="170" ry="30" fill="url(#pool)"/>
+<ellipse cx="300" cy="730" rx="70.0" ry="9" fill="#060403" opacity="0.55"/>
+<path d="M371.0 236 Q367.0 330 373.0 432 L399.0 432 Q397.0 330 401.0 236 Z" fill="url(#blz)"/><ellipse cx="386.0" cy="446" rx="11" ry="16" fill="#8f7a65"/>
+<path d="M199.0 236 Q203.0 330 201.0 432 L227.0 432 Q233.0 330 229.0 236 Z" fill="url(#blz)"/><ellipse cx="214.0" cy="446" rx="11" ry="16" fill="#8f7a65"/>
+<path d="M302.0 440 L306.0 712 L348.0 712 L352.0 440 Z" fill="url(#trs)"/><ellipse cx="327.0" cy="722" rx="20.0" ry="10" fill="#2a1d14"/>
+<path d="M248.0 440 L252.0 712 L294.0 712 L298.0 440 Z" fill="url(#trs)"/><ellipse cx="273.0" cy="722" rx="20.0" ry="10" fill="#2a1d14"/>
+<path d="M226.0 236 Q300.0 214 374.0 236 L364.0 452 Q300.0 462 236.0 452 Z" fill="url(#blz)"/>
+<path d="M300 230 L300 452" stroke="#141c30" stroke-width="2"/>
+<rect x="285" y="186" width="30" height="40" rx="10" fill="#8f7a65"/>
+<ellipse cx="300" cy="148" rx="33.0" ry="44" fill="url(#skn)"/><path d="M265.0 168.0 Q300.0 84.0 335.0 168.0 Q300.0 196.0 265.0 168.0 Z" fill="#2b2119"/>
+<ellipse cx="300" cy="146" rx="34.0" ry="45" fill="#2b2119"/><path d="M282 184 Q300 192 318 184" stroke="#1d160f" stroke-width="2" fill="none"/>
+
+</svg>

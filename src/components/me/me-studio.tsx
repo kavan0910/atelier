@@ -168,6 +168,8 @@ export function MeStudio({
                 itemIds={null}
                 caption="Your portrait"
                 regenerate
+                bestShape
+                hairStyles
                 addPhotos="here"
                 photosKey={JSON.stringify([profile.bodyPhotos, profile.facePhotos])}
                 onPhotosChanged={(p) => p && setProfile(p)}

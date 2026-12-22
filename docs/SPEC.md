@@ -24,6 +24,8 @@ explicitly confirmed. Change it deliberately: update this file in the same commi
 - Images may be sent only to AI providers that do not train on or retain data. Face/body images are sent **only** for try-on, mirror check and the portrait avatar.
 - **Portrait avatar (owner-approved 2026-11-29):** body photos (front, side, back) and face photos may also be sent to Gemini's image model to render the photo-real portrait avatar (§6), under the same no-training / no-retention provider rules as try-on. Renders are stored in the user's data folder like try-on renders.
 - Background removal runs **locally** (in-browser WASM), so plain clothing photos need not leave the device.
+- **Your best shape (owner-approved 2026-12-13):** the owner's own best-shape photos (a full-length front photo, plus optional left, right and back photos), uploaded for this feature only, are sent to Gemini's image model to show the person at a healthier, fitter realistic shape (§6). They are stored in the person's own folder (`uploads/<user>/best-shape/`), separate from the avatar photos, are never shown to anyone else, and are sent only when the person asks for their best shape. Removing or replacing a photo deletes the pictures made from the old set. Same no-training / no-retention provider rules as portraits.
+- **Try hairstyles (owner-approved 2026-12-13):** a crop of the person's own head and hair (cut on the server from the face photo they choose, or failing that the avatar's front photo, and only as a last resort the best-shape front photo) may be sent to Gemini's image model to show popular hairstyles on them (§6). The face is found on the device (MediaPipe, served by Atelier itself), so the full photo is never sent for this. The crop is stored in the person's own folder (`uploads/<user>/hair/`), is never shown to anyone else, and is sent only when the person taps a style. Replacing or deleting it deletes the pictures made from it. Same no-training / no-retention provider rules as portraits.
 - **Guided capture (2026-11-30):** the Face ID style capture (`/me/capture`) tracks head and body angle **on the device** with MediaPipe (served by Atelier itself; the browser never contacts Google). Camera frames never leave the device during capture; only the frames the owner approves on the review screen are uploaded to their own data folder, then used like body photos for the portrait (Gemini, same rules as above).
 - **Region and style (2026-11-30):** CAD first, INR optional; recommendations are Western by default, with Indian wear only when the owner switches it on or owns 2+ ethnic pieces.
 
@@ -116,6 +118,40 @@ Replaced the procedural 3D mannequin on 2026-11-29 (owner decision: "Photo-real 
   photo with a note; daily cap → the angles already rendered with a note. Never the old 3D mannequin.
 - **"See it on me"**: opens on the turning portrait for the look, with a compare wipe against your original photo and
   the flat try-on on your photo (Gemini or FASHN) as a third view.
+- **Your best shape** (2026-12-13, owner request; idea from the Slim AI reel; reworked the same day to use the owner's own
+  uploaded photos): a "Your best shape"
+  button under the portrait on Me, and in the full-screen fitting mode, opens a sheet. Step 1: the person adds their own
+  photos (front required; left, right and back optional, for a more accurate result) in `uploads/<user>/best-shape/`
+  (`best-shape-photos.ts`, `/api/portrait/best-shape-photos`; re-encoded with sharp, EXIF/GPS stripped, HEIC converted).
+  Step 2: their front photo is the button ("Tap to see your best shape"). The model edits **that photo** (image 1) with
+  the other photos as shape references (images 2 to 4), using `bestShapePrompt` (`best-shape.ts`): a little less body fat,
+  more tone, better posture, same face/skin/height/bones/tattoos/pose/background/lighting and exactly the same clothing
+  (bare stays bare); healthy, realistic and achievable, never bodybuilder-level, never thinner for someone underweight,
+  little change for someone already fit, and the frame's own build type. The result keeps the photo's own shape
+  (nearest of 9:16, 2:3, 3:4, 4:5, 1:1) and opens as a Now / Best shape wipe (`CompareSlider`) over the person's real
+  photo, labelled an AI illustration, with Save image, Make another and Change photos. Own cache key (`best:` + hash of
+  every photo's bytes, ratio, frame, hints, model, size, `BEST_SHAPE_PROMPT_VERSION`), stored in `portraits` with
+  `itemKey = "best-shape"`, so it counts against the shared daily cap; same opt-in (`rendersOn`), one-at-a-time guard,
+  coalescing and "failed call stores nothing" as portraits. A safety block gets its own message ("declined to edit this
+  photo"). Removing or replacing a photo deletes the render files made from the old set (the rows stay, so the daily
+  count can't be reset). API: `GET /api/portrait?mode=best-shape`, `POST /api/portrait { mode: "best-shape", regenerate? }`.
+  No body-fat number or health scores: a photo can't measure them honestly.
+- **Try hairstyles** (2026-12-13, owner request: try popular hairstyles zoomed in on the face and hair, compared side by side): a "Try hairstyles" button next to "Your best shape" (Me, and the
+  fitting mode). The sheet takes the person's face photo (a close face photo first; they can add one there), finds the face
+  on the device (`face-detect.ts`, MediaPipe FaceLandmarker in IMAGE mode), grows the face box to the whole head of hair
+  (`hair-box.ts`: about 0.75 of the face's height above, 0.45 of its width each side, a little below the chin, 4:5, inside the
+  photo; no face found: the top of the photo) and animates a spring zoom from the whole photo to that box (instant with
+  reduced motion). The box (0..1, rounded to 0.01 so detector jitter doesn't miss the cache) goes to the server, which cuts
+  the crop itself with sharp (`hair-source.ts`, 1536px max, metadata dropped). 24 popular styles in `hairstyles.ts` (13 men's,
+  11 women's; men's first for a masculine frame, women's for a feminine one, all for neutral). Tapping a style renders only
+  that style (`hairPrompt`: change only the hair; keep the face, eyebrows, beard, ears, skin, expression, clothing,
+  background, lighting and framing; keep the natural hair colour, texture, density and hairline; a real cut, not a wig).
+  Result: a Now / style wipe in the same zoomed framing, a Compare grid of every style tried (Now + each), Save image,
+  Make another take, Use a different photo, Delete my hair photo. Own cache key (`hair:` + crop bytes, style id,
+  `HAIR_PROMPT_VERSION`, model, size), stored in `portraits` as `itemKey = "hair:<id>"` (counts against the shared daily
+  cap); Economy 1K; same opt-in, one-at-a-time guard, coalescing, "failed call stores nothing" and distinct "declined"
+  message as best shape (`ai-call.ts`). API: `GET /api/portrait?mode=hair`, `POST /api/portrait { mode: "hair", styleId,
+  regenerate? }`, `POST|DELETE /api/portrait/hair-source`.
 - Video-based refinement: later phase.
 
 ## 7. Wardrobe

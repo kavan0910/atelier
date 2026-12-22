@@ -72,7 +72,8 @@ export type TryOnResult = { data: Buffer; mediaType: string; provider: string };
  */
 export type PortraitOptions = {
   parts: AiPart[];
-  aspectRatio?: "3:4";
+  /** Output shape (default 3:4). Best shape keeps the photo's own framing. */
+  aspectRatio?: "3:4" | "2:3" | "9:16" | "4:5" | "1:1";
   imageSize?: ImageSize;
   /** Image model for this render (defaults to GEMINI_PORTRAIT_MODEL). Part of the portrait cache key. */
   model?: string;

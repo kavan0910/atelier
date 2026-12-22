@@ -10,6 +10,8 @@ const eslintConfig = defineConfig([
     // Default ignores of eslint-config-next:
     ".next/**",
     ".next.nosync/**",
+    // Any other *.nosync build folder (e.g. preview builds).
+    "**/*.nosync/**",
     "out/**",
     "build/**",
     "next-env.d.ts",

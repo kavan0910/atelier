@@ -94,3 +94,92 @@ export function preloadFrames(urls: readonly (string | null | undefined)[]): Pro
     }),
   ).then(() => undefined);
 }
+
+export type BestPhotoKind = "front" | "left" | "right" | "back";
+export type BestPhotosDTO = { photos: Record<BestPhotoKind, string | null>; ratio: string };
+export type BestShapeStatusDTO = BestPhotosDTO & {
+  hasPhoto: boolean;
+  provider: "gemini" | null;
+  rendering: boolean;
+  usage: PortraitUsage;
+  /** The best-shape edit made from exactly these photos, when one exists. */
+  bestUrl: string | null;
+};
+export type BestShapeRenderDTO = { frontUrl: string; bestUrl: string; ratio: string; cached: boolean; usage: PortraitUsage };
+
+/** "Your best shape": your photos and what exists (never calls the image model). */
+export async function fetchBestShapeStatus(signal?: AbortSignal): Promise<BestShapeStatusDTO> {
+  return parse<BestShapeStatusDTO>(await fetch("/api/portrait?mode=best-shape", { cache: "no-store", signal }));
+}
+
+/** Make (or fetch the cached) best-shape edit of your front photo. One image call unless cached. */
+export async function requestBestShape(regenerate = false, signal?: AbortSignal): Promise<BestShapeRenderDTO> {
+  const res = await fetch("/api/portrait", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ mode: "best-shape", regenerate }),
+    signal,
+  });
+  return parse<BestShapeRenderDTO>(res);
+}
+
+/** Add or replace one of your best-shape photos (HEIC is converted on the server). */
+export async function uploadBestPhoto(kind: BestPhotoKind, file: File): Promise<BestPhotosDTO> {
+  const fd = new FormData();
+  fd.set("kind", kind);
+  fd.set("file", file);
+  return parse<BestPhotosDTO>(await fetch("/api/portrait/best-shape-photos", { method: "POST", body: fd }));
+}
+
+export async function deleteBestPhoto(kind: BestPhotoKind): Promise<BestPhotosDTO> {
+  return parse<BestPhotosDTO>(await fetch(`/api/portrait/best-shape-photos?kind=${kind}`, { method: "DELETE" }));
+}
+
+export type HairStatusDTO = {
+  hasSource: boolean;
+  provider: "gemini" | null;
+  rendering: boolean;
+  usage: PortraitUsage;
+  /** Your head-and-hair crop, when you have chosen a photo. */
+  sourceUrl: string | null;
+  /** The render for each hairstyle already made from this crop. */
+  results: Record<string, string | null>;
+  /** The photo to cut the crop from (a face photo first), when you have no crop yet. */
+  candidate: { from: "own" | "face" | "front" | "best"; url: string | null } | null;
+  frame: "masculine" | "feminine" | "neutral";
+  hairStyle: string | null;
+};
+export type HairRenderDTO = { sourceUrl: string; imageUrl: string; styleId: string; cached: boolean; usage: PortraitUsage };
+
+export async function fetchHairStatus(signal?: AbortSignal): Promise<HairStatusDTO> {
+  return parse<HairStatusDTO>(await fetch("/api/portrait?mode=hair", { cache: "no-store", signal }));
+}
+
+/** Try one hairstyle on your crop. One image call unless cached. */
+export async function requestHair(styleId: string, regenerate = false, signal?: AbortSignal): Promise<HairRenderDTO> {
+  const res = await fetch("/api/portrait", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ mode: "hair", styleId, regenerate }),
+    signal,
+  });
+  return parse<HairRenderDTO>(res);
+}
+
+/** Cut your head-and-hair crop from the chosen photo (the box is fractions of the photo). */
+export async function setHairSource(from: "own" | "face" | "front" | "best", box: { x: number; y: number; w: number; h: number }): Promise<{ sourceUrl: string | null; changed: boolean }> {
+  const res = await fetch("/api/portrait/hair-source", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ from, box }) });
+  return parse(res);
+}
+
+/** Delete your hair crop and the hairstyle pictures made from it. */
+export async function clearHairSource(): Promise<void> {
+  await parse(await fetch("/api/portrait/hair-source", { method: "DELETE" }));
+}
+
+/** Add the photo you want to try hairstyles on. It is kept separate from your avatar's photos. */
+export async function uploadHairPhoto(file: File): Promise<{ photoUrl: string | null }> {
+  const fd = new FormData();
+  fd.set("file", file);
+  return parse(await fetch("/api/portrait/hair-source", { method: "POST", body: fd }));
+}

@@ -119,3 +119,25 @@ as possible". docs/SPEC.md §6 "Cost".
 - Needs a real key: lite-image quality for side/back angles with lean references, whether the 2K re-make stays
   identical to the 1K frame, real `usageMetadata` shapes for the price math, and the mirrored right side next to
   asymmetric outfits (a side part, a bag on one shoulder or a logo will appear flipped).
+
+## Your best shape (2026-12-13) ⚠️
+Owner request (first feature of the Slim AI reel), then reworked to use the owner's own uploaded front, left, right and back
+photos. docs/SPEC.md §2 and §6.
+- Lib: `src/lib/portrait/{best-shape,best-shape-copy,best-shape-photos,best-shape-service,ai-call}.ts` (prompt/key/ratio, photo
+  store, flow, shared image call with plain errors and a distinct "declined" message). API: `mode: "best-shape"` on
+  `/api/portrait`, photos on `/api/portrait/best-shape-photos`. UI: `src/components/portrait/best-shape.tsx` (photos step,
+  tap-your-picture, wipe), opened from `PortraitViewer` (`bestShape` prop, on in Me) and the fitting mode.
+- Tests: `src/lib/portrait/best-shape.test.ts`, `e2e/best-shape.spec.ts` (real upload and no-key path; stubbed render paths).
+- Not built from the reel: body-fat % and health risk scores (a photo can't measure them honestly).
+- Known gap: untested against a live Gemini key. Prompt wording, how strong the change is, whether the model accepts the photos, and how well side/back references help need a real run (bump `BEST_SHAPE_PROMPT_VERSION` after tuning).
+
+## Try hairstyles (2026-12-13) ⚠️
+Owner request: try popular hairstyles with AI, zoomed in on the face and hair, with a side-by-side comparison. docs/SPEC.md §2 and §6.
+- Lib: `src/lib/portrait/{hairstyles,hair,hair-box,hair-source,hair-service}.ts` (catalog, prompt/key, crop geometry and zoom
+  math, crop store, flow). API: `mode: "hair"` on `/api/portrait`, crop on `/api/portrait/hair-source`. UI:
+  `src/components/portrait/{hair-styles.tsx,face-detect.ts}`, `loadFaceImageLandmarker` in `capture/vision.ts`; opened from
+  `PortraitViewer` (`hairStyles` prop, on in Me) and the fitting mode.
+- Tests: `src/lib/portrait/hair.test.ts`, `e2e/hair-styles.spec.ts` (real upload, fallback crop and no-key path; stubbed picker).
+- Known gaps: not yet run against a real face or a live Gemini key. Face finding is proven only on the no-face fallback (the
+  geometry is unit-tested; the MediaPipe call is the standard API); prompt wording, how faithfully the face is kept and how
+  natural the styles look need a real run (bump `HAIR_PROMPT_VERSION` after tuning).

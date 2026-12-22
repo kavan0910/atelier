@@ -34,6 +34,18 @@ export async function loadFaceLandmarker(): Promise<FaceLandmarker> {
   );
 }
 
+/** The face model for a single still photo (IMAGE mode): used to find the face for hairstyles, not for tracking. */
+export async function loadFaceImageLandmarker(): Promise<FaceLandmarker> {
+  const [{ FaceLandmarker }, files] = await Promise.all([import("@mediapipe/tasks-vision"), fileset()]);
+  return withDelegate((delegate) =>
+    FaceLandmarker.createFromOptions(files, {
+      baseOptions: { modelAssetPath: `${RUNTIME_BASE}/face_landmarker.task`, delegate },
+      runningMode: "IMAGE",
+      numFaces: 1,
+    }),
+  );
+}
+
 export async function loadPoseLandmarker(): Promise<PoseLandmarker> {
   const [{ PoseLandmarker }, files] = await Promise.all([import("@mediapipe/tasks-vision"), fileset()]);
   return withDelegate((delegate) =>

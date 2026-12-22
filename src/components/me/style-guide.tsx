@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { HOLYDRIP_SOURCE, styleGuide, type Swatch } from "@/lib/style/holydrip";
+import { HOLYDRIP_SOURCE, PANT_SOURCE, styleGuide, type Swatch } from "@/lib/style/holydrip";
 import { patchProfile } from "./api";
 import type { AppearanceState, ClientProfile } from "./types";
 
@@ -64,6 +64,28 @@ export function StyleGuide({ look, onTaste }: { look: AppearanceState; onTaste: 
             </li>
           ))}
         </ul>
+      </section>
+
+      <section aria-labelledby="sg-pants" className="space-y-4">
+        <h3 id="sg-pants" className="display text-subheading text-ink">
+          Build your wardrobe from the bottom up <span className="text-ink-3">· pants</span>
+        </h3>
+        <ul className="grid gap-3 sm:grid-cols-2">
+          {g.pants.map((p) => (
+            <li key={p.kind} className="rounded-[10px] border border-line p-4">
+              <p className="text-ink">{p.kind}</p>
+              <p className="mt-1 text-small text-ink-2">{p.role}</p>
+              <p className="mt-2 text-small text-ink-3">{p.colours.join(" · ")}</p>
+            </li>
+          ))}
+        </ul>
+        <p className="text-small text-ink-3">
+          From{" "}
+          <a href={PANT_SOURCE.url} target="_blank" rel="noopener noreferrer nofollow" className="underline decoration-line-strong underline-offset-4 hover:decoration-ink">
+            {PANT_SOURCE.handle}
+          </a>
+          , paraphrased.
+        </p>
       </section>
 
       <details className="group border-t border-line pt-5">

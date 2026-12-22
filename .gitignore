@@ -58,3 +58,5 @@ next-env.d.ts
 # throwaway design/dev data
 .design-data/
 /.preview-*.nosync/
+
+*.nosync/

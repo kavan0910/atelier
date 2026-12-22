@@ -133,7 +133,10 @@ test("a temporary login works straight away and stops working when it expires", 
   const again = await guestCtx.request.post("/api/auth/login", { headers: { origin }, data: { email: username, password } });
   expect(again.status()).toBe(401);
   await guestCtx.close();
+  // The friends panel loads through GET /api/invites, which sweeps expired temporary accounts: wait for it, or the checks below race it.
+  const members = page.waitForResponse((r) => r.url().endsWith("/api/invites") && r.request().method() === "GET");
   await page.reload();
+  expect((await members).ok()).toBe(true);
   await expect(page.getByText(username)).toHaveCount(0);
   const check = new Database(path.join(DATA_DIR, "atelier.db"));
   expect(check.prepare("SELECT count(*) AS n FROM users WHERE email = ?").get(username)).toEqual({ n: 0 });

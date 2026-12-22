@@ -170,6 +170,21 @@ export const PAIRINGS: string[] = [
   "Socks: crew with sneakers, no-show with loafers, mid-calf with chelseas, over-the-calf with dress shoes.",
 ];
 
+export type PantKind = { kind: string; role: string; colours: string[] };
+
+/**
+ * A pants wardrobe, built from the bottom up, from @maddygstyle's "men's pants" reel (Oct 2026): four kinds of pant and
+ * the colours worth owning in each. Paraphrased from the reel's on-screen cards, not a quote.
+ */
+export const PANT_SOURCE = { handle: "@maddygstyle", url: "https://www.instagram.com/reel/De0FJDoP_BM/" } as const;
+
+export const PANTS: PantKind[] = [
+  { kind: "Jeans", role: "The casual base. A medium-dark wash is the one every guy should own: it works casual and dresses up. Straight or relaxed, not skinny.", colours: ["light wash", "cream", "medium wash", "dark wash", "black"] },
+  { kind: "Casual chino", role: "Hits the relaxed, casual feeling without looking sloppy. The workhorse for most of your wardrobe.", colours: ["navy", "green", "brown", "black"] },
+  { kind: "Pleated trouser", role: "Dress it up for a smart occasion or down a little for a casual one. A single pleat reads sharper than flat-front.", colours: ["cream", "grey", "navy", "brown", "black"] },
+  { kind: "Textured / patterned", role: "The more fun pieces that make an outfit: let the pants be the statement and keep the top simple.", colours: ["brown corduroy", "navy pinstripe", "green carpenter", "grey herringbone"] },
+];
+
 export type StyleGuide = {
   undertone: Undertone | null;
   palette: (typeof PALETTES)[Undertone];
@@ -177,11 +192,12 @@ export type StyleGuide = {
   rules: Tip[];
   formulas: typeof FORMULAS;
   pairings: string[];
+  pants: PantKind[];
 };
 
 export function styleGuide(p: { skinTone: string | null; measurements: Measurements; bodyFrame: BodyFrame }): StyleGuide {
   const undertone = undertoneOf(p.skinTone);
-  return { undertone, palette: PALETTES[undertone ?? "neutral"], tips: fitTips(p.measurements ?? {}, p.bodyFrame), rules: RULES, formulas: FORMULAS, pairings: PAIRINGS };
+  return { undertone, palette: PALETTES[undertone ?? "neutral"], tips: fitTips(p.measurements ?? {}, p.bodyFrame), rules: RULES, formulas: FORMULAS, pairings: PAIRINGS, pants: PANTS };
 }
 
 /**

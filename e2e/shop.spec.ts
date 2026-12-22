@@ -133,7 +133,7 @@ test.describe("fragrance and caps", () => {
     await expect(fragrance.getByRole("heading", { level: 3, name: /^Fragrance \d+ of 12 shops$/ })).toBeVisible();
     expect(await fragrance.getByRole("button", { name: /^Remove / }).count()).toBeGreaterThan(1);
     expect(await caps.getByRole("button", { name: /^Remove / }).count()).toBeGreaterThan(1);
-    await expect(page.getByRole("region", { name: "Your stores" }).getByText(/\d+ of 30/)).toBeVisible();
+    await expect(page.getByRole("region", { name: "Your stores" }).getByText(/\d+ of 50/)).toBeVisible();
 
     // A perfume encyclopedia isn't a shop: refused, with why.
     await fragrance.getByLabel("Perfume shop name or web address").fill("fragrantica.com");

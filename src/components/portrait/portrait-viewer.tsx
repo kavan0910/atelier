@@ -14,7 +14,9 @@ import {
   type PortraitStatusDTO,
   type PortraitUsage,
 } from "./api";
+import { BestShape } from "./best-shape";
 import { EditAvatar } from "./edit-avatar";
+import { HairStyles } from "./hair-styles";
 import { registerRenderCache } from "./render-cache";
 import { PortraitStage, type PortraitContent } from "./portrait-stage";
 
@@ -53,6 +55,10 @@ export type PortraitViewerProps = {
   onFront?: (url: string | null) => void;
   /** Show "Edit avatar" (replace the body photos and rebuild) once there is a photo. Default true. */
   editable?: boolean;
+  /** Show "Your best shape" (add your own photos, tap your picture, see you at your best realistic shape). Default false. */
+  bestShape?: boolean;
+  /** Show "Try hairstyles" (zoom in on your face and hair, see popular styles on you). Default false. */
+  hairStyles?: boolean;
   /** The body photos changed through "Edit avatar" (Me passes this to refresh its uploader). */
   onPhotosChanged?: (profile: ClientProfile | null) => void;
 };
@@ -84,12 +90,16 @@ export function PortraitViewer({
   onUsage,
   onFront,
   editable = true,
+  bestShape = false,
+  hairStyles = false,
   onPhotosChanged,
 }: PortraitViewerProps) {
   const look = lookKey(itemIds);
   // Bumped after an avatar edit so the viewer re-checks what exists for the new photos.
   const [edits, setEdits] = useState(0);
   const [editing, setEditing] = useState(false);
+  const [best, setBest] = useState(false);
+  const [hair, setHair] = useState(false);
   const key = `${look}|${photosKey}|${edits}`;
   const ids = useMemo(() => (look === "base" ? null : look.split(",")), [look]);
 
@@ -328,6 +338,9 @@ export function PortraitViewer({
   const captionText = turnable ? `${caption ? `${caption}. ` : ""}Drag to turn.` : caption && kind !== "figure" ? `${caption}.` : null;
 
   const canEdit = editable && Boolean(status?.hasPhoto);
+  // Best shape has its own photos, so it does not wait for the avatar's.
+  const canBest = bestShape;
+  const canHair = hairStyles;
   const footer = (
     <>
       {status && !status.hasPhoto && addPhotos !== "none" && (
@@ -348,6 +361,16 @@ export function PortraitViewer({
           Regenerate
         </Button>
       )}
+      {canBest && (
+        <Button variant="secondary" size="sm" onClick={() => setBest(true)} data-testid="best-shape-open">
+          Your best shape
+        </Button>
+      )}
+      {canHair && (
+        <Button variant="secondary" size="sm" onClick={() => setHair(true)} data-testid="hair-styles-open">
+          Try hairstyles
+        </Button>
+      )}
       {canEdit && (
         <Button variant="ghost" size="sm" onClick={() => setEditing(true)}>
           Edit avatar
@@ -356,7 +379,7 @@ export function PortraitViewer({
       {actions}
     </>
   );
-  const hasFooter = (status && !status.hasPhoto && addPhotos !== "none") || (showRegenerate && status?.hasPhoto && status.provider && status.rendering) || canEdit || actions;
+  const hasFooter = (status && !status.hasPhoto && addPhotos !== "none") || (showRegenerate && status?.hasPhoto && status.provider && status.rendering) || canEdit || canBest || canHair || actions;
 
   return (
     <>
@@ -373,22 +396,52 @@ export function PortraitViewer({
         actions={hasFooter ? footer : null}
         fittingTitle={caption}
         fittingActions={
-          canEdit
+          canEdit || canBest || canHair
             ? (close) => (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => {
-                    close();
-                    setEditing(true);
-                  }}
-                >
-                  Edit avatar
-                </Button>
+                <>
+                  {canHair && (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => {
+                        close();
+                        setHair(true);
+                      }}
+                    >
+                      Try hairstyles
+                    </Button>
+                  )}
+                  {canBest && (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => {
+                        close();
+                        setBest(true);
+                      }}
+                    >
+                      Your best shape
+                    </Button>
+                  )}
+                  {canEdit && (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => {
+                        close();
+                        setEditing(true);
+                      }}
+                    >
+                      Edit avatar
+                    </Button>
+                  )}
+                </>
               )
             : undefined
         }
       />
+      {canBest && <BestShape open={best} onClose={() => setBest(false)} onUsage={onUsage} />}
+      {canHair && <HairStyles open={hair} onClose={() => setHair(false)} onUsage={onUsage} />}
       {canEdit && (
         <EditAvatar
           open={editing}
